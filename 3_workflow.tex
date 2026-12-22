@@ -1,0 +1,45 @@
+% ---------- diagram styles ----------
+\definecolor{procblue}{RGB}{51,51,178}
+\definecolor{toolorange}{RGB}{224,122,31}
+\definecolor{datafill}{RGB}{232,232,244}
+\tikzset{
+  data/.style={draw=gray, fill=datafill},
+  proc/.style={draw=procblue, fill=procblue, text=white, rounded corners=3pt},
+  tool/.style={draw=toolorange, fill=toolorange, text=white, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+}
+
+
+
+
+\begin{frame}{Proposed Work Flow}
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize, every node/.append style={align=center, minimum height=0.9cm}]
+    % row 1: variables from the NL spec
+    \node[data] (nl) at (0,0) {NL spec};
+    \node[proc] (llm1) at (3.4,0) {1. LLM + prompt\\extract variables};
+    \node[data] (vars) at (6.9,0) {variables};
+    % row 2: random traces, then classification
+    \node[tool] (spot) at (6.9,-1.9) {2. Spot\\random traces};
+    \node[data] (tr) at (3.6,-1.9) {traces};
+    \node[proc] (llm2) at (0,-1.9) {3. LLM + NL spec\\classify traces};
+    % row 3: learning
+    \node[data] (pn) at (0,-3.8) {positive traces\\negative traces};
+    \node[proc] (learn) at (3.6,-3.8) {4. Learning Linear\\Temporal Properties};
+    \node[data] (ltl) at (7.6,-3.8) {LTL formulas};
+
+    \draw[arr] (nl) -- (llm1);
+    \draw[arr] (llm1) -- (vars);
+    \draw[arr] (vars) -- (spot);
+    \draw[arr] (spot) -- (tr);
+    \draw[arr] (tr) -- (llm2);
+    \draw[arr] (nl) -- (llm2);
+    \draw[arr] (llm2) -- (pn);
+    \draw[arr] (pn) -- (learn);
+    \draw[arr] (learn) -- (ltl);
+    % variables are also an input of the learner
+    \draw[arr, dashed] (vars.east) -- (9.9,0) -- (9.9,-2.85) -- (learn.north |- 0,-2.85) -- (learn.north);
+    \node[font=\scriptsize\itshape, text=gray!70!black, rotate=90, minimum height=0pt] at (10.2,-1.4) {variables};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}

@@ -1,0 +1,128 @@
+% ---------- diagram styles ----------
+\definecolor{procblue}{RGB}{51,51,178}
+\definecolor{toolorange}{RGB}{224,122,31}
+\definecolor{datafill}{RGB}{232,232,244}
+\tikzset{
+  data/.style={draw=gray, fill=datafill},
+  proc/.style={draw=procblue, fill=procblue, text=white, rounded corners=3pt},
+  tool/.style={draw=toolorange, fill=toolorange, text=white, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+}
+
+
+
+\subsection{Summary}
+
+\begin{frame}
+  \frametitle{Motivation}
+  \begin{itemize}
+      \item \textbf{Aviation} and \textbf{Automobile} software must be certified before use in a hardware system
+      \begin{itemize}
+          \item Aviation: DO-178C / DO-333
+          \item Automobile: ISO 26262
+      \end{itemize}
+      \item Software starts as \textbf{natural language (NL) requirements}
+      \item Consistency and Completeness.
+      \item These need to be \textbf{formalized} %to be verified; by hand this is slow and error prone
+      % \item We are working on \textbf{autoformalization}
+  \end{itemize}
+
+\end{frame}
+
+% ---------- X-ray example: colours ----------
+\newcommand{\lred}{\textcolor{Red}{\textbf{red}}}
+\newcommand{\lgreen}{\textcolor{ForestGreen}{\textbf{green}}}
+\newcommand{\lyellow}{\textcolor{Goldenrod}{\textbf{yellow}}}
+\newcommand{\sig}[1]{\texttt{\textcolor{NavyBlue}{#1}}}       % input signal
+\newcommand{\cA}[1]{\textcolor{DarkOrange}{\textbf{#1}}}     % conflicting req
+\newcommand{\cB}[1]{\textcolor{DarkViolet}{\textbf{#1}}}     % second conflict
+\newcommand{\miss}[1]{\textcolor{Crimson}{\textbf{#1}}}      % missing case
+
+\newcommand{\xraysetup}{%
+  \textbf{States:} Idle, Scanning, Off \qquad
+  \textbf{Light:} \lred, \lgreen, \lyellow\\[2pt]
+  \textbf{Inputs:} \sig{power\_on}, \sig{power\_off}, \sig{start\_scan}}
+
+\begin{frame}{Example: X-ray Machine -- Inconsistent Spec}
+  \small
+  \xraysetup
+  \vspace{0.25cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{block}{Requirements}
+        \footnotesize
+        \begin{itemize}
+          \item[R1] When Off and \sig{power\_on} is given, the machine is Idle in the next step.
+          \item[\cB{R2}] When Idle and \sig{start\_scan} is given, in the next step scanning starts and the light turns \lred; it scans for 5 steps, then is Idle.
+          \item[\cA{R3}] When Idle, the light is \lyellow\ in the next step.
+          \item[R4] When Scanning, the light is \lred\ in the next step.
+          \item[\cA{R5}] When Idle, the light is \lgreen\ in the next step.
+          \item[R6] If no input is given, the machine stays in the same state (except that a scan ends after 5 steps, R2).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{alertblock}{Conflicts}
+        \footnotesize
+        \cA{R3 vs R5}: after any Idle step, the light must be both \lyellow\ and \lgreen.\\[2pt]
+        $\Rightarrow$ after \sig{power\_on}, no behaviour satisfies the spec\\
+        \cB{R2 vs R5}: in the first scan step, R2 makes the light \lred, but the previous step was Idle, so R5 needs \lgreen.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Example: X-ray Machine -- Incomplete Spec}
+  \small
+  \xraysetup
+  \vspace{0.25cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{block}{Requirements}
+        \footnotesize
+        \begin{itemize}
+          \item[\cA{R1}] When \cA{Off} and \sig{power\_on} is given, the machine is Idle in the next step.
+          \item[R2] When Idle and \sig{start\_scan} is given, in the next step scanning starts and the light turns \lred; it scans for 5 steps, then is Idle.
+          \item[R3] When Idle, the light is \lyellow\ in the next step.
+          \item[R4] When Scanning, the light is \lred\ in the next step.
+          \item[R5] When Idle, the light is \lgreen\ in the next step.
+          \item[R6] If no input is given, the machine stays in the same state (except that a scan ends after 5 steps, R2).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{alertblock}{Missing}
+        \footnotesize
+        \begin{itemize}
+          \item R1 covers \sig{power\_on} only when \cA{Off}.\\
+                \sig{power\_on} when \miss{already on} (\miss{Idle} or \miss{Scanning})?
+          \item \sig{power\_off} is an input, but \miss{no requirement} says what it does.
+        \end{itemize}
+        % $\Rightarrow$ not specified
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivation}
+  \vspace{0.2cm}
+  \begin{center}
+  \begin{tikzpicture}[font=\small]
+    \node[data, minimum height=0.9cm, align=center] (nl) {NL\\requirements};
+    \node[proc, minimum height=0.9cm, align=center, right=1.62cm of nl] (ltl) {Formal spec\\(LTL)};
+    \node[data, minimum height=0.9cm, align=center, right=1.1cm of ltl] (ver) {Consistency and\\Completeness checking};
+    \draw[arr] (nl) -- node[above, font=\scriptsize\itshape] {Our work} (ltl);
+    \draw[arr] (ltl) -- (ver);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.2cm}
+  {\small
+  \begin{itemize}
+      \item ``The autopilot shall never engage on the ground.'' \\
+            $\Rightarrow\ \mathbf{G}\,(\mathit{on\_ground} \rightarrow \neg\,\mathit{autopilot\_engaged})$
+      \item ``Whenever a stall is detected, a warning shall eventually be raised.'' \\
+            $\Rightarrow\ \mathbf{G}\,(\mathit{stall} \rightarrow \mathbf{F}\,\mathit{warning})$
+  \end{itemize}}
+\end{frame}

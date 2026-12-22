@@ -1,0 +1,64 @@
+% ---------- diagram styles ----------
+\definecolor{procblue}{RGB}{51,51,178}
+\definecolor{toolorange}{RGB}{224,122,31}
+\definecolor{datafill}{RGB}{232,232,244}
+\tikzset{
+  data/.style={draw=gray, fill=datafill},
+  proc/.style={draw=procblue, fill=procblue, text=white, rounded corners=3pt},
+  tool/.style={draw=toolorange, fill=toolorange, text=white, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+}
+
+
+
+
+\begin{frame}{Majority Voting}
+\begin{center}
+    \begin{tikzpicture}
+\node[draw] (node6) at (1.26,2.86) {generate candidate.prompt};
+\node[draw, rounded corners] (node7) at (1.26,1.76) {generate.py};
+\node[draw, rounded corners] (node5) at (1.26,-0.5) {majority.py};
+\draw[arrows=-Stealth] (node6.south) -- (node7.north);
+\node[draw] (node8) at (4.12,1.76) {gen-ltl.json};
+\draw[arrows=-Stealth] (node7.east) -- (node8.west);
+\node[draw] (node9) at (1.26,-1.5) {result.json};
+\draw[arrows=-Stealth] (node5.south) -- (node9.north);
+  \node[draw, rounded corners] (node11) at (1.6,0.8) {llm 1};
+  \node[draw, rounded corners] (node12) at (3.09,0.8) {llm 2};
+  \node[draw, rounded corners] (node13) at (4.6,0.84) {llm 3};
+  \draw[arrows=-Stealth] (node8.south) -- (node11.north);
+  \draw[arrows=-Stealth] (node8.south) -- (node12.north);
+  \draw[arrows=-Stealth] (node8.south) -- (node13.north);
+  \draw[arrows=-Stealth] (node11.south) -- (node5.north);
+  \draw[arrows=-Stealth] (node12.south) -- (node5.north);
+  \draw[arrows=-Stealth] (node13.south) -- (node5.north);
+\end{tikzpicture}
+\end{center}
+    
+\end{frame}
+
+\begin{frame}{n candidates}
+    \begin{center}
+       \begin{tikzpicture}
+  \node[draw] (node6) at (1.26,2.86) {generate n  candidate.prompt};
+  \node[draw, rounded corners] (node7) at (1.26,1.76) {generate.py};
+  \node[draw] (node4) at (1.26,0.64) {trace-to-NL-compare.prompt};
+  \node[draw, rounded corners] (node2) at (7.51,1.76) {trace-generator.py};
+  \node[draw, rounded corners] (node1) at (7.5,3) {spot};
+  \node[draw] (node3) at (7.51,-0.49) {+ive , -ive traces.json};
+  \node[draw, rounded corners] (node5) at (1.26,-0.5) {trace-verify.py};
+  \draw[arrows=-Stealth] (node6.south) -- (node7.north);
+  \draw[arrows=-Stealth] (node1.south) -- (node2.north);
+  \draw[arrows=-Stealth] (node2.south) -- (node3.north);
+  \node[draw] (node8) at (4.12,1.76) {gen ltl.json};
+  \draw[arrows=-Stealth] (node8.east) -- (node2.west);
+  \draw[arrows=-Stealth] (node7.east) -- (node8.west);
+  \draw[arrows=-Stealth] (node4.south) -- (node5.north);
+  \draw[arrows=-Stealth] (node3.west) -- (node5.east);
+  \node[draw] (node9) at (1.26,-1.5) {result.json};
+  \draw[arrows=-Stealth] (node5.south) -- (node9.north);
+  \node[draw, rounded corners] (node10) at (4.64,-1.5) {select candidates.py};
+  \draw[arrows=-Stealth] (node9.east) -- (node10.west);
+\end{tikzpicture}
+    \end{center}
+\end{frame}

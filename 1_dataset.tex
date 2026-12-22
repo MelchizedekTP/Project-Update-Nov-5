@@ -1,3 +1,16 @@
+% ---------- diagram styles ----------
+\definecolor{procblue}{RGB}{51,51,178}
+\definecolor{toolorange}{RGB}{224,122,31}
+\definecolor{datafill}{RGB}{232,232,244}
+\tikzset{
+  data/.style={draw=gray, fill=datafill},
+  proc/.style={draw=procblue, fill=procblue, text=white, rounded corners=3pt},
+  tool/.style={draw=toolorange, fill=toolorange, text=white, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+}
+
+
+
 \subsection{Summary}
 \begin{frame}
   \frametitle{Data Set}

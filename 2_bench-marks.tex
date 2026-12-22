@@ -1,98 +1,184 @@
-\begin{frame}{Benchmarks}
-\begin{itemize}
-    \item Model: Deepseek v4 flash
-    \item Input : NLtoLTL-prompt, NLtoFRETish-prompt, NL-dataset
-\end{itemize}
+% ---------- diagram styles ----------
+\definecolor{procblue}{RGB}{51,51,178}
+\definecolor{toolorange}{RGB}{224,122,31}
+\definecolor{datafill}{RGB}{232,232,244}
+\tikzset{
+  data/.style={draw=gray, fill=datafill},
+  proc/.style={draw=procblue, fill=procblue, text=white, rounded corners=3pt},
+  tool/.style={draw=toolorange, fill=toolorange, text=white, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+}
 
-\end{frame}
+
+
+
+
 
 
 \begin{frame}{Work Flow}
     
 \begin{center}
-    \begin{tikzpicture}[scale=0.9]
-  \node[draw, rounded corners] (node1) at (1.8,2.9) {Generate ltl/Fretish (py)};
-  \node at (0.35,5.15) {NL,};
-  \node at (1.33,2.2) {LTL};
-  \node at (1.4,4.74) {NL2LTL prompt,};
-  \node at (1.8,4.36) {NL2FRETISH prompt};
-  \draw (-0.2,5.6) rectangle (3.71,4);
-  \draw[->] (1.8,4) -- (node1.north);
-  \draw[->] (node1.south) -- (1.8,1.45);
-  \node[draw, shape=rectangle, rounded corners, minimum width=27pt, minimum height=18pt] (node2) at (6.74,2.88) {Fret};
-  \draw[->] (node1.east) -- (node2.west);
+  \begin{tikzpicture}[scale=0.9]
+  \node[proc] (node1) at (1.8,2.9) {Generate ltl/Fretish (py)};
+    \node at (1.33,2.2) {LTL};
+        \node[data, align=center] (in) at (1.8,4.7) {NL,\\NL2LTL prompt,\\NL2FRETISH prompt};
+  \draw[arr] (in.south) -- (node1.north);
+  \draw[arr] (node1.south) -- (1.8,1.45);
+  \node[tool] (node2) at (6.74,2.88) {Fret};
+  \draw[arr] (node1.east) -- (node2.west);
   \node at (5.03,3.21) {Fretish};
   \node at (4.71,2.38) {LTL};
   \node at (8.43,3.19) {syntax error};
-  \draw[->] (node2.south) -- (6.74,2.08) .. controls (5.04,2.08) and (3.71,2.08) .. (1.85,2.08);
-  \node[draw] (node5) at (5.94,-0.29) {verified  LTL};
-  \node[draw] (node3) at (1.8,1.19) {gen LTL};
-  \node[draw, rounded corners] (node4) at (1.8,-0.29) {verify generated LTL (py)};
-  \draw[->] (node3.south) -- (node4.north);
-  \draw[->] (node5.west) -- (node4.east);
-  \node[draw] (node6) at (1.8,-1.74) {comparison (json)};
-  \draw[->] (node4.south) -- (node6.north);
-  \node[draw] (node7) at (9.94,2.87) {stop};
-  \draw[->] (node2.east) -- (node7.west);
+  \draw[arr] (node2.south) -- (6.74,2.08) .. controls (5.04,2.08) and (3.71,2.08) .. (1.85,2.08);
+  \node[data] (node5) at (5.94,-0.29) {Manual  LTL};
+  \node[data] (node3) at (1.8,1.19) {gen LTL};
+  \node[proc] (node4) at (1.8,-0.29) {verify generated LTL (py)};
+  \draw[arr] (node3.south) -- (node4.north);
+  \draw[arr] (node5.west) -- (node4.east);
+  \node[data] (node6) at (1.8,-1.74) {comparison (json)};
+  \draw[arr] (node4.south) -- (node6.north);
+  \node[data] (node7) at (9.94,2.87) {stop};
+  \draw[arr] (node2.east) -- (node7.west);
 \end{tikzpicture}
 \end{center}
 \end{frame}
 
-\begin{frame}{Verifying LTL}
-    \begin{center}
-        \includegraphics[width=0.55\textwidth]{images/verifing.png}
-    \end{center}
-%     \begin{center}
-%         \begin{tikzpicture}[scale=1]
-%   \node[draw] at (0.89,2.71) {Gen LTL};
-%   \node[draw] at (3.4,2.71) {Verified LTL};
-%   \node[draw] at (4.59,-4.47) {Verified LTL};
-%   \node[draw, rounded corners] (node1) at (2.09,1.31) {var  extract()};
-%   \draw (0.89,2.47) -- (0.89,2) -- (2.09,2) -- (node1.north);
-%   \draw[arrows=-Stealth] (3.4,2.47) -- (3.4,2) -- (2.09,2) -- (node1.north);
-%   \node[draw, rounded corners] (node2) at (2.09,-0.04) {compare vars()};
-%   \node[draw, rounded corners] (node3) at (6,-0.04) {all-MiniLM-L6-v2};
-%   \draw[arrows=-Stealth] (node1.south) -- (node2.north);
-%   \draw[arrows=-Stealth] (node3.west) -- (node2.east);
-%   \node[draw, rounded corners] (node4) at (0.16,-1.5) {replace with verified};
-%   \node[draw, rounded corners] at (4.49,-1.5) {replace with !verified-var};
-%   \node[draw, minimum width=29pt, minimum height=14pt] at (7.71,-1.47) {error};
-%   \draw[arrows=-Stealth] (2.09,-0.33) .. controls (2.09,-1.22) and (0,-0.59) .. (0,-1.22);
-%   \draw[arrows=-Stealth] (2.09,-0.33) .. controls (2.09,-1.22) and (4.49,-0.62) .. (4.49,-1.22);
-%   \draw[arrows=-Stealth] (2.09,-0.33) .. controls (2,-0.88) and (7.71,-0.5) .. (7.71,-1.22);
-%   \node[draw, rounded corners, minimum width=60pt, minimum height=19pt] (node5) at (2.38,-3.5) {substitute};
-%   \draw (node4.south) -- (0.16,-2.5) -- (2.38,-2.5) -- (2.38,-2.76);
-%   \draw[arrows=-Stealth] (4.49,-1.78) -- (4.49,-2.5) -- (2.38,-2.5) -- (node5.north);
-%   \node[draw] (node6) at (1.35,-4.5) {new  gen LTL};
-%   \draw[arrows=-Stealth] (node5.south) -- (node6.north);
-%   \node[draw, rounded corners] (node8) at (2.59,-5.77) {Compare LTLs};
-%   \draw (node6.south) -- (1.35,-5.16) -- (2.59,-5.18) -- (2.59,-5.5);
-%   \draw[arrows=-Stealth] (4.59,-4.71) -- (4.59,-5.16) -- (2.59,-5.18) -- (2.59,-5.5);
-%   \node[draw, rounded corners] (node7) at (6.29,-5.77) {Spot};
-%   \draw[arrows=-Stealth] (node7.west) -- (node8.east);
-%   \node[draw] at (0.48,-7.24) {Valid};
-%   \node[draw, rounded corners] (node9) at (3.84,-7.21) {get counter example};
-%   \draw[arrows=-Stealth] (node8.south) -- (2.59,-6.5) -- (0.48,-6.5) -- (0.48,-7);
-%   \draw[arrows=-Stealth] (node8.south) -- (2.59,-6.5) -- (3.84,-6.5) -- (3.84,-6.94);
-%   \node at (1.42,-6.35) {true};
-%   \node at (3.19,-6.35) {false};
-%   \draw[arrows=-Stealth] (node7.south) -- (6.29,-7.21) -- (5.5,-7.21);
-%   \node[draw] (node10) at (3.84,-8.27) {counter example};
-%   \draw[arrows=-Stealth] (node9.south) -- (node10);
-% \end{tikzpicture}
-%     \end{center}
+% ---------- motivating example for compare and replace ----------
+\definecolor{codebg}{RGB}{242,242,247}
+\definecolor{replbg}{RGB}{226,228,248}
+\definecolor{matchbg}{RGB}{223,242,228}
+\definecolor{matchfg}{RGB}{28,105,56}
+\definecolor{hlfill}{RGB}{248,224,152}
+\definecolor{eqvbg}{RGB}{206,238,214}
+\definecolor{eqvfg}{RGB}{24,100,52}
+\definecolor{repbg}{RGB}{219,221,248}
+\definecolor{repfg}{RGB}{58,58,160}
+
+\newcommand{\vhl}[1]{{\setlength{\fboxsep}{1pt}\colorbox{hlfill}{#1}}}
+\newcommand{\cbox}[2]{%
+  {\setlength{\fboxsep}{3pt}%
+   \colorbox{#1}{\makebox[0.80\textwidth][l]{\texttt{\footnotesize #2}}}}}
+\newcommand{\codeline}[1]{\cbox{codebg}{#1}}
+\newcommand{\lbl}[1]{{\tiny\sffamily\color{gray!70!black}\MakeUppercase{#1}}}
+\newcommand{\badge}[3]{%
+  {\setlength{\fboxsep}{2pt}%
+   \colorbox{#1}{\tiny\bfseries\color{#2}\MakeUppercase{#3}}}}
+
+\begin{frame}[t]{Why \textit{compare and replace}?}
+  
+  \vspace{3mm}
+  {\centering
+    \begin{tabular}{@{}r@{\hspace{2.5mm}}l@{}}
+      \multicolumn{2}{@{}l@{}}{%
+        \parbox{0.90\textwidth}{\raggedright
+          \small \textbf{\#} \textit{If every idle is eventually followed by grab the
+          plank with wheels, then request assistance must occur infinitely often.\strut}}} \\[3mm]
+      \lbl{generated} & \codeline{G(idle -> F(\vhl{grab\_the\_plank\_with\_wheels})) -> G(F(request\_assistance))} \\[1.5mm]
+      \lbl{manual}  & \codeline{G(idle -> F(\vhl{grab\_plank\_wheels})) -> G(F(request\_assistance))} \\[1.5mm]
+    \end{tabular}
+  \par}
+\vspace{3mm}
+  {\centering
+    \begin{tabular}{@{}r@{\hspace{2.5mm}}l@{}}
+      \multicolumn{2}{@{}l@{}}{%
+        \makebox[0.90\textwidth][l]{%
+          \small \textbf{\#} \textit{From some point onwards, collect the
+          seat never occurs again.}\hfill
+          % \badge{eqvbg}{eqvfg}{equivalent}\,\badge{repbg}{repfg}{1 replaced}
+          }} \\[2mm]
+      \lbl{generated} & \codeline{F(G(!\vhl{collect\_the\_seat}))} \\[1.5mm]
+      \lbl{manual}  & \codeline{F(G(!\vhl{collect\_seat}))} \\[1.5mm]
+    \end{tabular}
+  \par}
+  
 \end{frame}
 
-\begin{frame}{Results}
-    \begin{itemize}
-        \item Total: 920
-        \item True: 675
-        \item False: 228
-        \item errors: 7 (response contained other data)
-        \item More results \href{https://melchizedektp.github.io/nl2ltl/}{Here}.
-    \end{itemize}
+
+
+\begin{frame}{Aligning variables and verifying LTL}
+  \begin{center}
+  \begin{tikzpicture}
+    % ---- variable alignment ----
+    \node[data] (gen) at (-1.72,0.4) {Gen LTL};
+    \node[data, below=0.39cm of gen] (ver) {Manual LTL};
+    \coordinate (mid) at ($(gen)!0.5!(ver)$);
+    \node[proc, right=20mm of mid] (cmp) {compare and replace()};
+    \node[tool, above=7mm of cmp] (mini) {all-MiniLM-L6-v2};
+    \node[data, right=1.2cm of cmp] (err) {error};
+    \node[data, below=0.65cm of cmp] (new) {new gen LTL};
+    \draw[arr] (gen.east) -- ++(4.4mm,0) |- (cmp.west);
+    \draw[arr] (ver.east) -- ++(2.2mm,0) |- (cmp.west);
+    \draw[arr] (mini) -- (cmp);
+    \draw[arr] (cmp) -- (new);
+    \draw[arr] (cmp) -- (err);
+
+    % ---- equivalence check (Spot) ----
+    \node[tool, right=0.53cm of new] (spot) {Spot};
+    \node[data, right=12mm of spot] (valid) {Results};
+    \draw[arr] (new) -- (spot);
+    \draw[arr] (ver.south) |- ([yshift=-7mm]new.south) -| (spot.south);
+    \draw[arr] (spot) -- node[above, font=\scriptsize\itshape] {true} (valid);
+  \end{tikzpicture}
+  \end{center}
 \end{frame}
+
+% ---------- results ----------
+\definecolor{neqfg}{RGB}{178,40,40}
+
+
 
 \begin{frame}{Traces}
-    
+    \begin{center}
+        \begin{tikzpicture}
+  \node[data] (node4) at (1.08,3) {trace-to-NL-compare.prompt};
+  \node[proc] (node2) at (6.14,3.01) {trace-generator.py};
+  \node[tool] (node1) at (8.94,3.01) {spot};
+  \draw[arr] (node1.west) -- (node2.east);
+  \node[data] (node3) at (6.14,1.73) {+ive , -ive traces.json};
+  \node[proc] (node5) at (1.08,1.72) {trace-verify.py};
+  \draw[arr] (node2.south) -- (node3.north);
+  \draw[arr] (node4.south) -- (node5.north);
+  \draw[arr] (node3.west) -- (node5.east);
+  \draw[arr] (node5.south) -- (1.08,0.8);
+  \node[data] at (1.08,0.5) {output.json};
+\end{tikzpicture}
+    \end{center}
+\end{frame}
+% ---------- trace examples ----------
+\newcommand{\tru}{{\color{eqvfg}\bfseries true}}
+\newcommand{\fls}{{\color{neqfg}false}}
+% one lasso state, repeated forever: ( state )^omega
+\newcommand{\cyclestate}[3]{%
+  $\left(\vcenter{\hbox{{\setlength{\fboxsep}{5pt}\colorbox{codebg}{%
+    \footnotesize
+    \begin{tabular}{@{}l@{\hspace{5mm}}l@{}}
+      \texttt{idle}               & #1 \\
+      \texttt{grab\_plank\_wheels} & #2 \\
+      \texttt{request\_assistance} & #3
+    \end{tabular}}}}}\right)^{\omega}$}
+
+\begin{frame}[t]{Trace examples}
+  \vspace{3mm}
+  {\centering
+    \lbl{ltl}\hspace{2.5mm}%
+    \codeline{G(idle -> F(grab\_plank\_wheels)) -> G(F(request\_assistance))}
+  \par}
+
+  \vspace{6mm}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \badge{eqvbg}{eqvfg}{positive}\\[3mm]
+      \cyclestate{\fls}{\fls}{\tru}\\[3mm]
+      {\small \texttt{request\_assistance} infinitely often\\
+       $\Rightarrow$ \textbf{satisfies}}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \badge{neqfg!15}{neqfg}{negative}\\[3mm]
+      \cyclestate{\fls}{\fls}{\fls}\\[3mm]
+      {\small premise holds, \texttt{request\_assistance} never\\
+       $\Rightarrow$ \textbf{violates}}
+    \end{column}
+  \end{columns}
 \end{frame}
