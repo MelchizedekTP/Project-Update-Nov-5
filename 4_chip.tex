@@ -1,0 +1,35 @@
+\begin{frame}{The Chip: GDX4021 Gate Driver}
+  \begin{itemize}
+    \item \textbf{GDX4021}: a \textbf{gate driver} chip that sits between the microcontroller
+          and the six MOSFETs driving a three-phase motor
+    \item Five jobs: drive the MOSFET gates, make its own gate voltages (charge pumps),
+          measure the motor current, talk \textbf{SPI}, and guard against faults
+  \end{itemize}
+  \begin{center}
+    \includegraphics[width=\textwidth, height=4.3cm, keepaspectratio]{images/gdx4021_application.png}\\[2pt]
+    {\scriptsize Simplified application diagram (GDX4021 datasheet)}
+  \end{center}
+\end{frame}
+
+\begin{frame}{GDX4021: Pin Layout (TQFP-48)}
+  \begin{columns}[T]
+    \begin{column}{0.57\textwidth}
+      \small
+      \begin{itemize}
+        \item 48 pins plus an exposed pad; pin 1 is \texttt{VREF}
+        \item Pins by role ($x = 1,2,3$, one per half-bridge):
+        \begin{itemize}
+          \footnotesize
+          \item \textbf{Microcontroller:} SPI (\texttt{CSN, SCK, SDI, SDO}), PWM (\texttt{IHx\_N, ILx}), control (\texttt{EN\_BD, INH\_N, SOFF\_N}), status \texttt{ERR\_N}
+          \item \textbf{MOSFETs:} gates \texttt{GHx, GLx}, sources \texttt{SHx, SLx}, drain sense \texttt{VDH}
+          \item \textbf{Current sensing:} \texttt{ISPx, ISNx, VOx, VREF}
+          \item \textbf{Supplies, charge pump:} \texttt{VS, VSCP, VIO, GND}, \texttt{CP1/2, CH1/2, CL1/2}
+        \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=5.2cm, keepaspectratio]{images/gdx4021_pinout.png}
+    \end{column}
+  \end{columns}
+\end{frame}
